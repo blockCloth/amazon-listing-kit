@@ -204,6 +204,20 @@ def test_studio_import_error_points_at_extra(monkeypatch: pytest.MonkeyPatch) ->
     assert "amazon-listing-kit[studio]" in STUDIO_INSTALL
 
 
+def test_readme_showcase_main_passes_six_of_six() -> None:
+    """The hero asset is the 2000×2000 master the README describes as 6 of 6."""
+    path = Path(__file__).resolve().parents[1] / "docs" / "assets" / "showcase-main.jpg"
+    report = check_main_image(path)
+    assert report["size"] == [2000, 2000]
+    assert report["status"] == "pass"
+    assert report["passed"] == 6
+    assert report["failed"] == 0
+    assert report["warnings"] == 0
+    assert report["score"] == "6 of 6 checks passed"
+    for check_id in ("size", "square", "format", "background", "fill", "edges"):
+        assert _check_status(report, check_id) == "pass"
+
+
 def test_bundled_inter_has_named_weights() -> None:
     from amazon_listing_kit.studio.typography import font
 

@@ -36,17 +36,21 @@ _NOTO_URL = (
     "https://github.com/notofonts/noto-cjk/raw/main/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf"
 )
 
+# Used only when lucide.ttf is absent. Every character is in the bundled Inter
+# font. Inter paints a missing codepoint as a black "NO GLYPH" .notdef box, and
+# these dingbats are not in Inter: ✕ U+2715, ⚡ U+26A1, ▣ U+25A3, ☑ U+2611.
+# ✓ U+2713 and ✗ U+2717 are Inter's check / ballot-x pair (same width and alignment).
 _UNICODE_ICONS = {
     "circle-check": "✓",
-    "circle-x": "✕",
+    "circle-x": "✗",
     "check": "✓",
-    "x": "✕",
+    "x": "✗",
     "star": "★",
     "heart": "♥",
-    "zap": "⚡",
+    "zap": "❖",
     "flame": "▲",
-    "package": "▣",
-    "shield-check": "☑",
+    "package": "▢",
+    "shield-check": "✓",
 }
 
 
@@ -153,12 +157,43 @@ def icon_codes() -> dict[str, int]:
     return {}
 
 
+def _mask_matches(found: object, missing: object) -> bool:
+    return found.size == missing.size and bytes(found) == bytes(missing)  # type: ignore[attr-defined]
+
+
+@cache
+def _inter_glyph_supported(codepoint: int) -> bool:
+    """False when Inter draws this codepoint as the .notdef box."""
+    face = _load("latin", "Regular", 72)
+    found = face.getmask(chr(codepoint), mode="L")
+    missing = face.getmask("\uffff", mode="L")
+    return not _mask_matches(found, missing)
+
+
+def _unicode_icon(name: str | None, fallback: str) -> str:
+    """Pick a fallback glyph Inter can draw. Never substitute a check for a cross."""
+    glyph = _UNICODE_ICONS.get(name or "") or _UNICODE_ICONS.get(fallback, "•")
+    if len(glyph) == 1 and _inter_glyph_supported(ord(glyph)):
+        return glyph
+    # A cross that is missing from the face must stay a cross (×, then Latin x).
+    if (name or fallback) in {"circle-x", "x"}:
+        for candidate in ("✗", "×", "x"):
+            if _inter_glyph_supported(ord(candidate)):
+                return candidate
+    fallback_glyph = _UNICODE_ICONS.get(fallback, "•")
+    if len(fallback_glyph) == 1 and _inter_glyph_supported(ord(fallback_glyph)):
+        return fallback_glyph
+    if _inter_glyph_supported(ord("•")):
+        return "•"
+    return "+"
+
+
 def icon_char(name: str | None, fallback: str = "circle-check") -> str:
     codes = icon_codes()
     lucide = font_dir() / "lucide.ttf"
     if lucide.is_file() and codes:
         return chr(codes.get(name or "", codes.get(fallback, next(iter(codes.values())))))
-    return _UNICODE_ICONS.get(name or "", _UNICODE_ICONS.get(fallback, "•"))
+    return _unicode_icon(name, fallback)
 
 
 def text_width(text: str, face: ImageFont.FreeTypeFont) -> float:

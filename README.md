@@ -1,10 +1,51 @@
 # amazon-listing-kit
 
+[English](README.md) · [中文](README.zh-CN.md)
+
+<p align="center">
+  <img src="docs/assets/hero.jpg" alt="Sunrise mug on a linen table in morning light" width="880">
+</p>
+
 Check and fix Amazon main images, then render a full programmatic listing set — as an [Agent Skill](https://agentskills.io) plus an [MCP](https://modelcontextprotocol.io) server. No generative-model API key, no database, no billing.
 
 - **Checker** — six Amazon main-image rules: resolution, square ratio, format / 10 MB, pure white **RGB 255, 255, 255**, **85%** product fill, and edges.
 - **Fixer** — replace a light or off-white backdrop with RGB 255, reframe to a 2000×2000 canvas, and return a fresh report.
 - **Studio** (optional extra) — inspect a source photo, cut the product out with a local ONNX model, and compose main, infographic, dimensions, detail, angle, in-box and comparison images. Lifestyle shots are out of scope.
+
+## Visual showcase
+
+The sunrise mug is the product in the [example](#example) below. These frames show the slots a listing is built from. The main image is a 2,000×2,000 JPEG on **RGB 255, 255, 255** with the product at **88%** of the frame — the same bar `check_main_image` enforces, and the fill the fixer aims for. The infographic repeats the example facts (glaze, capacity, what is in the box, and the measured size). Lifestyle is reference only: the studio skips that slot because it needs a generative model.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/assets/showcase-main.jpg" alt="Main image: sunrise mug centered on pure white" width="260"><br>
+      <b>Main</b><br>RGB 255 · 2,000 px · 88% fill
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/assets/showcase-portrait.jpg" alt="Portrait frame of the same sunrise mug" width="220"><br>
+      <b>Portrait</b><br>Tall secondary frame
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/assets/showcase-infographic.jpg" alt="Infographic listing the sunrise mug facts" width="260"><br>
+      <b>Infographic</b><br>Facts you supply, not invented copy
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/showcase-detail.jpg" alt="Close-up of the sunrise glaze and rim" width="260"><br>
+      <b>Detail</b><br>Glaze and rim
+    </td>
+    <td align="center">
+      <img src="docs/assets/showcase-lifestyle.jpg" alt="Sunrise mug with coffee on a wooden table" width="260"><br>
+      <b>Lifestyle</b><br>Reference only — not rendered
+    </td>
+    <td align="center">
+      <img src="docs/assets/showcase-fit.jpg" alt="Fill guide: dashed line at 85 percent, mug at 88 percent" width="260"><br>
+      <b>Fill</b><br>Dashed line is 85% of the frame
+    </td>
+  </tr>
+</table>
 
 ## Skill
 

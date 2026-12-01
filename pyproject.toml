@@ -1,0 +1,60 @@
+[project]
+name = "amazon-listing-kit"
+version = "0.1.0"
+description = "Check and fix Amazon main images, and render a programmatic listing set — as a Skill + MCP server."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "blockCloth" }]
+keywords = ["amazon", "mcp", "skill", "product-images", "ecommerce"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+  "fastmcp>=2.10",
+  "pillow>=11.0.0,<13.0.0",
+  "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+studio = [
+  "numpy>=2.0,<3",
+  "onnxruntime>=1.20,<2",
+]
+dev = [
+  "pytest>=8.0",
+  "amazon-listing-kit[studio]",
+]
+
+[project.urls]
+Homepage = "https://github.com/blockCloth/amazon-listing-kit"
+Repository = "https://github.com/blockCloth/amazon-listing-kit"
+
+[project.scripts]
+amazon-listing-kit = "amazon_listing_kit.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# src/ layout is auto-discovered by hatchling; font/JSON assets travel with the package.
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/amazon_listing_kit/**",
+  "skills/**",
+  "tests/**",
+  "README.md",
+  "LICENSE",
+  "THIRD_PARTY_NOTICES.md",
+  "pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
